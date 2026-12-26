@@ -12,7 +12,7 @@
 - **RAM:** minimal 16–20 GB
 - **Storage:** sekitar 35–40 GB ruang kosong (APK, hasil build, dan data game ~30 GB)
 - **Tools & library:** `git`, `clang`/`clang++`, `python3`, `SDL2`, `vulkan-loader`, `mesa-vulkan-drivers`, `openssl`, `unzip`, `bash`
-- **File game:** APK/XAPK Warzone Mobile versi yang didukung (tidak disertakan di repositori ini)
+- **File game:** APK/XAPK Warzone Mobile recomp 3.10
 
 ## Instalasi
 
@@ -31,18 +31,25 @@ sudo dnf install -y git clang python3 SDL2-devel vulkan-loader mesa-vulkan-drive
 
 Untuk Debian/Ubuntu atau Arch, sesuaikan dengan package manager masing-masing.
 
-### 3. Build binary dari APK
+### 3. Ekstrak library dari APK/XAPK dan build binary
 
-Ekstrak library ARM64 (`lib/arm64-v8a/`) dari APK milikmu, lalu jalankan `build.py`. Ganti `/path/ke/lib` dengan folder hasil ekstrak:
+#### a. Ekstrak library ARM64 (`lib/arm64-v8a/*.so`)
+
+```bash
+mkdir -p ~/Games/WZM-RC65/apk_libs
+unzip -j /path/ke/WZM 3.10 LAB RECOMP "lib/arm64-v8a/*.so" -d ~/Games/WZM-RC65/apk_libs
+```
+
+#### b. Jalankan `build.py`
 
 ```bash
 mkdir -p ~/Games/WZM-RC65/build-rc65
 
 python3 build.py \
-  --game /path/ke/lib/libgame.so \
+  --game ~/Games/WZM-RC65/apk_libs/libgame.so \
   --out ~/Games/WZM-RC65/build-rc65 \
-  --extra /path/ke/lib/libzgslppm.so:1 \
-  --extra /path/ke/lib/libvmpc.so:2
+  --extra ~/Games/WZM-RC65/apk_libs/libzgslppm.so:1 \
+  --extra ~/Games/WZM-RC65/apk_libs/libvmpc.so:2
 ```
 
 > [!IMPORTANT]
