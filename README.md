@@ -37,7 +37,8 @@ Untuk Debian/Ubuntu atau Arch, sesuaikan dengan package manager masing-masing.
 
 ```bash
 mkdir -p ~/Games/WZM-RC65/apk_libs
-unzip -j /path/ke/WZM 3.10 LAB RECOMP "lib/arm64-v8a/*.so" -d ~/Games/WZM-RC65/apk_libs
+unzip "$HOME/Downloads/WZM 3.10 LAB RECOMP.apks" -d /tmp/wzm_apks
+ls /tmp/wzm_apks
 ```
 
 #### b. Jalankan `build.py`
