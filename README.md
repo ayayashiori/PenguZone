@@ -61,6 +61,7 @@ python3 build.py \
 
 > [!IMPORTANT]
 > Kedua argumen `--extra` wajib ada. Tanpa keduanya, game crash saat boot.
+> Mungkin akan memakan waktu lama tergantung spek yang digunakan
 
 ### 4. Siapkan data game dan tekstur (~30 GB)
 
