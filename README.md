@@ -46,7 +46,7 @@ ls -lh ~/Games/WZM-RC65/apk_libs/
 
 Pastikan `libgame.so`, `libzgslppm.so`, dan `libvmpc.so` ada di `~/Games/WZM-RC65/apk_libs/`.
 
-#### b. Jalankan `build.py` dari dalam folder repo PenguZone
+#### b. Jalankan `build.py` dari dalam folder repo PenguZone (Mungkin akan memakan waktu lama tergantung spek yang digunakan untuk rebuild)
 
 ```bash
 cd ~/Documents/PenguZone
@@ -61,7 +61,6 @@ python3 build.py \
 
 > [!IMPORTANT]
 > Kedua argumen `--extra` wajib ada. Tanpa keduanya, game crash saat boot.
-> Mungkin akan memakan waktu lama tergantung spek yang digunakan
 
 ### 4. Siapkan data game dan tekstur (~30 GB)
 
