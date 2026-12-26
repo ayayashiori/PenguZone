@@ -10,9 +10,9 @@
 - **OS:** Linux (diuji di Fedora Linux 45 KDE Plasma; distro lain sesuaikan nama paketnya)
 - **GPU:** mendukung Vulkan (diuji di AMD Ryzen 5 5650U / Radeon Vega dengan driver Mesa)
 - **RAM:** minimal 16–20 GB
-- **Storage:** sekitar 35–40 GB ruang kosong (APK, hasil build, dan data game ~30 GB)
+- **Storage:** sekitar 35–40 GB ruang kosong (APKS, hasil build, dan data game ~30 GB)
 - **Tools & library:** `git`, `clang`/`clang++`, `python3`, `SDL2`, `vulkan-loader`, `mesa-vulkan-drivers`, `openssl`, `unzip`, `bash`
-- **File game:** APK/XAPK Warzone Mobile recomp 3.10
+- **File game:** `WZM 3.10 LAB RECOMP.apks` (tidak disertakan di repositori ini)
 
 ## Instalasi
 
@@ -31,19 +31,25 @@ sudo dnf install -y git clang python3 SDL2-devel vulkan-loader mesa-vulkan-drive
 
 Untuk Debian/Ubuntu atau Arch, sesuaikan dengan package manager masing-masing.
 
-### 3. Ekstrak library dari APK/XAPK dan build binary
+### 3. Ekstrak library dari APKS dan build binary
 
 #### a. Ekstrak library ARM64 (`lib/arm64-v8a/*.so`)
 
+Ekstrak dari file `WZM 3.10 LAB RECOMP.apks`:
+
 ```bash
-mkdir -p ~/Games/WZM-RC65/apk_libs
-unzip "$HOME/Downloads/WZM 3.10 LAB RECOMP.apks" -d /tmp/wzm_apks
-ls /tmp/wzm_apks
+mkdir -p ~/Games/WZM-RC65/apk_libs /tmp/wzm_apks
+unzip "/path/ke/WZM 3.10 LAB RECOMP.apks" -d /tmp/wzm_apks
+unzip -j /tmp/wzm_apks/*arm64_v8a*.apk "lib/arm64-v8a/*.so" -d ~/Games/WZM-RC65/apk_libs
+ls -lh ~/Games/WZM-RC65/apk_libs/
 ```
 
-#### b. Jalankan `build.py`
+Pastikan `libgame.so`, `libzgslppm.so`, dan `libvmpc.so` ada di `~/Games/WZM-RC65/apk_libs/`.
+
+#### b. Jalankan `build.py` dari dalam folder repo PenguZone
 
 ```bash
+cd ~/Documents/PenguZone
 mkdir -p ~/Games/WZM-RC65/build-rc65
 
 python3 build.py \
