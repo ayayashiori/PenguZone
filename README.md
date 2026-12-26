@@ -1,17 +1,105 @@
 # PenguZone
 
-> **Fork from WZM-RC for Linux**
+> **Fork from WZM-RC dari DevCatLink for Linux**
 
 > [!WARNING]
-> **Disclaimer:** Proyek ini adalah *fork* independen untuk menjalankan `WZM-RC65` secara native di Linux dan **tidak ada hubungannya dengan pengembang atau repositori versi upstream (Windows)**. Segala *bug*, masalah performa, atau ketidakcocokan konfigurasi di sini merupakan tanggung jawab proyek *fork* ini—mohon **jangan** melaporkan *issue* dari build Linux ini ke pihak upstream.
+> **Disclaimer:** Proyek ini adalah *fork* independen untuk menjalankan `WZM-RC65` secara native di Linux dan **tidak ada hubungannya dengan pengembang atau repositori upstream (versi Windows)**. Bug, masalah performa, atau ketidakcocokan konfigurasi di sini adalah tanggung jawab *fork* ini. Mohon **jangan** melaporkan *issue* dari build Linux ini ke pihak upstream.
 
-## What's Fixed (Linux Snapshot `v0.1-rc65-linux-stable`)
+## Requirements
 
-* **SSL Certificate Verification Error (`unable to get local issuer certificate`):** Sertifikat CA sistem Linux (Fedora) diekstrak ke `data/fs/system/etc/security/cacerts/` dan di-*rehash* agar terbaca oleh OpenSSL 1.1.1n.
-* **Severe Lag / Frame Drop & Stdout Flooding:** Menghapus flag debug `WZM_PROT_SKIP` bawaan RC64 saat boot normal, menyamakan *environment variable* 1:1 dengan `tools/launcher/wzm_launcher.c` via `launch_wzm.sh`, menyetel `WZM_CONSOLE=0`, serta mengalihkan log ke `wzm_stdout.txt` agar tidak membebani I/O terminal.
-* **Missing UI & Broken Map Rendering:** Sinkronisasi ulang konfigurasi `launch_wzm.sh` memperbaiki UI yang sempat hilang dan map yang gagal ter-render utuh.
-* **UAV Deadlock Bug:** Bug *freeze/deadlock* saat scorestreak UAV dipanggil sudah teratasi tanpa membuat UI hilang atau game kembali menjadi *slideshow*.
+- **OS:** Linux (diuji di Fedora Linux 45 KDE Plasma; distro lain sesuaikan nama paketnya)
+- **GPU:** mendukung Vulkan (diuji di AMD Ryzen 5 5650U / Radeon Vega dengan driver Mesa)
+- **RAM:** minimal 16–20 GB
+- **Storage:** sekitar 35–40 GB ruang kosong (APK, hasil build, dan data game ~30 GB)
+- **Tools & library:** `git`, `clang`/`clang++`, `python3`, `SDL2`, `vulkan-loader`, `mesa-vulkan-drivers`, `openssl`, `unzip`, `bash`
+- **File game:** APK/XAPK Warzone Mobile versi yang didukung (tidak disertakan di repositori ini)
 
-## Known Issues
+## Instalasi
 
-* **Blue-tinted / Inverted Color Textures:** Beberapa tekstur dalam game saat ini tampil kebiruan (kemungkinan *inverted color* / urutan channel RGB–BGR tertukar saat *decode* atau *present* di Vulkan). Untuk saat ini baru terkonfirmasi di **Mesa (AMD Vega)**—belum diuji apakah driver lain (NVIDIA/Intel) ikut terdampak atau tidak.
+### 1. Clone repository
+
+```bash
+git clone https://github.com/ayayashiori/PenguZone.git
+cd PenguZone
+```
+
+### 2. Install dependencies (contoh: Fedora)
+
+```bash
+sudo dnf install -y git clang python3 SDL2-devel vulkan-loader mesa-vulkan-drivers openssl unzip
+```
+
+Untuk Debian/Ubuntu atau Arch, sesuaikan dengan package manager masing-masing.
+
+### 3. Build binary dari APK
+
+Ekstrak library ARM64 (`lib/arm64-v8a/`) dari APK milikmu, lalu jalankan `build.py`. Ganti `/path/ke/lib` dengan folder hasil ekstrak:
+
+```bash
+mkdir -p ~/Games/WZM-RC65/build-rc65
+
+python3 build.py \
+  --game /path/ke/lib/libgame.so \
+  --out ~/Games/WZM-RC65/build-rc65 \
+  --extra /path/ke/lib/libzgslppm.so:1 \
+  --extra /path/ke/lib/libvmpc.so:2
+```
+
+> [!IMPORTANT]
+> Kedua argumen `--extra` wajib ada. Tanpa keduanya, game crash saat boot.
+
+### 4. Siapkan data game dan tekstur (~30 GB)
+
+**Opsi A: unduh dari CDN**
+
+```bash
+python3 tools/content_setup.py
+```
+
+**Opsi B: salin data yang sudah ada**
+
+Kalau sudah pernah mengunduh data WZM-RC, salin folder `data/` ke `~/Games/WZM-RC65/data/`.
+
+### 5. Pasang sertifikat CA sistem (fix error SSL)
+
+Langkah ini mencegah error `unable to get local issuer certificate` pada OpenSSL 1.1.1n. Perintah berikut untuk Fedora:
+
+```bash
+CADIR=~/Games/WZM-RC65/data/fs/system/etc/security/cacerts
+mkdir -p "$CADIR"
+csplit -s -z -f "$CADIR/ca-" -b '%03d.pem' \
+  /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
+  '/-----BEGIN CERTIFICATE-----/' '{*}'
+openssl rehash "$CADIR"
+```
+
+### 6. Jalankan game
+
+```bash
+cp launch_wzm.sh ~/Games/WZM-RC65/
+chmod +x ~/Games/WZM-RC65/launch_wzm.sh
+~/Games/WZM-RC65/launch_wzm.sh
+```
+
+Mode offline (memakai cache CDN lokal):
+
+```bash
+~/Games/WZM-RC65/launch_wzm.sh --offline
+```
+
+Log runtime ditulis ke `~/Games/WZM-RC65/build-rc65/wzm_stdout.txt` (`WZM_CONSOLE=0`) agar tidak membebani I/O terminal.
+
+### 7. Pengaturan grafis (opsional)
+
+Opsi seperti `render_scale` atau `visual_quality` ada di `~/Games/WZM-RC65/build-rc65/wzm_settings.ini`.
+
+## Yang sudah diperbaiki (v0.1-rc65-linux-stable)
+
+- **Error verifikasi SSL:** sertifikat CA sistem dipasang ke `data/fs/system/etc/security/cacerts/` dan di-rehash agar terbaca oleh OpenSSL 1.1.1n.
+- **Lag parah dan banjir stdout:** flag debug `WZM_PROT_SKIP` bawaan RC64 dihapus dari boot normal, environment variable di `launch_wzm.sh` disamakan dengan `tools/launcher/wzm_launcher.c`, `WZM_CONSOLE=0`, dan log dialihkan ke `wzm_stdout.txt`.
+- **UI hilang dan map tidak ter-render utuh:** teratasi setelah konfigurasi `launch_wzm.sh` disinkronkan.
+- **Freeze saat UAV dipanggil:** teratasi tanpa membuat UI hilang atau game menjadi patah-patah.
+
+## Known issues
+
+- **Tekstur kebiruan:** sebagian tekstur tampil kebiruan, kemungkinan urutan channel RGB/BGR tertukar saat decode atau present di Vulkan. Baru terkonfirmasi di Mesa (AMD Vega); NVIDIA dan Intel belum diuji.
