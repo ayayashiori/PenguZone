@@ -1,0 +1,18 @@
+# Log & file sementara
+*.log
+wzm_stdout.txt
+*.bak
+*.tmp
+
+# Binary / hasil build besar
+build/
+output/
+apks/
+*.exe
+*.so
+*.o
+
+# Large profiling data & Python cache
+*.profdata
+__pycache__/
+*.pyc
